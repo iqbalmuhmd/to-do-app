@@ -1,0 +1,47 @@
+.app {
+  max-width: 400px;
+  margin: 50px auto;
+  font-family: system-ui, sans-serif;
+}
+
+h2 {
+  text-align: center;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+}
+
+button {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.todo-item {
+  padding: 6px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+.todo-item.done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.todo-item {
+  cursor: pointer;
+}
