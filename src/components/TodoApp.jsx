@@ -4,28 +4,67 @@ import "./styles/TodoApp.css";
 
 export default function TodoApp() {
   const [input, setInput] = useState("");
-  const [todos, setTodos] = useState([]);
+  const [history, setHistory] = useState([[]]);
+  const [currentMove, setCurrentMove] = useState(0);
+
+  const currentTodos = history[currentMove] ?? [];
 
   function submitForm() {
-    setTodos((prevTodos) => [
-      ...prevTodos,
-      { id: Date.now(), text: input, status: false },
-    ]);
+    if (!input.trim()) return;
+
+    const nextTodos = [
+      ...currentTodos,
+      {
+        id: Date.now(),
+        text: input,
+        status: false,
+      },
+    ];
+
+    const baseHistory =
+      currentMove < history.length - 1
+        ? history.slice(0, currentMove + 1)
+        : history;
+
+    const nextHistory = [...baseHistory, nextTodos];
+
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
     setInput("");
   }
 
-  function ToggleTodo(i) {
-    const newTodos = todos.map((todo, index) => {
-      if (todo.id === i) {
-        return {
-          ...todo,
-          status: !todo.status,
-        };
-      }
-      return todo;
-    });
-    setTodos(newTodos);
-    console.log(todos)
+  function toggleTodo(id) {
+    const nextTodos = currentTodos.map((todo) =>
+      todo.id === id ? { ...todo, status: !todo.status } : todo
+    );
+
+    const baseHistory =
+      currentMove < history.length - 1
+        ? history.slice(0, currentMove + 1)
+        : history;
+
+    const nextHistory = [...baseHistory, nextTodos];
+
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
+  }
+
+  function undo() {
+    if (currentMove > 0) {
+      setCurrentMove(currentMove - 1);
+    }
+  }
+
+  function redo() {
+    if (currentMove < history.length - 1) {
+      setCurrentMove(currentMove + 1);
+    }
+  }
+
+  function reset() {
+    setHistory([[]]);
+    setCurrentMove(0);
+    setInput("");
   }
 
   return (
@@ -38,27 +77,28 @@ export default function TodoApp() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button onClick={() => submitForm()}>Add</button>
+        <button onClick={submitForm}>Add</button>
       </div>
 
       <ul className="todo-list">
-        {todos.map((todo, index) => {
-          return (
-            <TodoItem
-              key={todo.id}
-              text={todo.text}
-              id={todo.id}
-              status={todo.status}
-              submitToggle={ToggleTodo}
-            />  
-          );
-        })}
+        {currentTodos.map((todo) => (
+          <TodoItem
+            key={todo.id}
+            text={todo.text}
+            status={todo.status}
+            onToggle={() => toggleTodo(todo.id)}
+          />
+        ))}
       </ul>
 
       <div className="actions">
-        <button>Undo</button>
-        <button>Redo</button>
-        <button>Reset</button>
+        <button onClick={undo} disabled={currentMove === 0}>
+          Undo
+        </button>
+        <button onClick={redo} disabled={currentMove === history.length - 1}>
+          Redo
+        </button>
+        <button onClick={reset}>Reset</button>
       </div>
     </div>
   );

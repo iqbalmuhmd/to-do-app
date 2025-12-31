@@ -1,8 +1,9 @@
-export default function TodoItem({ text, id, status, submitToggle }) {
+export default function TodoItem({ text, status, onToggle }) {
   return (
     <li
       className={`todo-item ${status ? "done" : ""}`}
-      onClick={() => submitToggle(id)}
+      onClick={onToggle}
+      style={{ cursor: "pointer" }}
     >
       {text}
     </li>
